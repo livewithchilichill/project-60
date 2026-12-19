@@ -1,8 +1,7 @@
-# server/bili-auth — self-hosted bili-auth OAuth bridge artifacts
+# bili-auth — self-hosted bili-auth OAuth bridge artifacts
 
 Deployment artifacts for the **self-hosted** [icyux/bili-auth](https://github.com/icyux/bili-auth)
-DM-auth OAuth bridge that Lw/CC rides for bilibili login (addendum R4,
-PROVIDER_OAUTH_RESEARCH_FREEZE §1). **We do not use the public instance**
+DM-auth OAuth bridge that Lw/CC uses for bilibili login. **We do not use the public instance**
 `bili-auth.icyu.me:41259` (supply-chain boundary). The operational runbook
 (bot prerequisites, rotation, capacity, risk register, probe/circuit semantics)
 is [`project-60/docs/OAUTH_PROVIDERS_AND_BRIDGES.md`](../docs/OAUTH_PROVIDERS_AND_BRIDGES.md).
@@ -47,7 +46,7 @@ The Docker Hub image `icyu/bili-auth` is amd64-only and documented as "pull
 latest" with no pinned tag (and the Docker path is upstream-flagged as testing
 phase). We therefore **build from the checked-out commit** rather than pull a
 floating image. The runtime constant `BILI_AUTH_PINNED_COMMIT`
-(`apps/api/src/provider-assembly.ts`) references the same pin.
+(`api/src/provider-assembly.ts`) references the same pin.
 
 ## Why the local patch is required
 
@@ -56,8 +55,8 @@ Better Auth's genericOAuth social channel binds every callback to a signed
 exact `state` query parameter. Source verification at the pinned commit shows
 upstream `server/static/authorize.js` `redirectCallback()` appends only `code=`
 and **drops `state`**. Without the patch every bilibili callback fails the
-official state check (proven by the negative leg in
-`apps/api/test/provider-assembly.workerd.integration.mjs`). The patch forwards
+official state check (covered by the negative test in
+`api/test/provider-assembly.workerd.integration.mjs`). The patch forwards
 `state` verbatim and changes nothing else. It is a supply-chain-visible local
 modification — re-apply and re-verify on every upstream bump.
 
@@ -67,7 +66,7 @@ Run on the approved self-hosted host (Docker + git + patch available). Keep the
 clone outside this repo; `./upstream` is the build context.
 
 ```sh
-cd server/bili-auth
+cd bili-auth
 git clone https://github.com/icyux/bili-auth.git upstream
 git -C upstream checkout c0fe76b094be3d3a5b64b1200eaf72dc774549be
 # Apply the required state-forward patch (verifies clean against the pin).
@@ -80,7 +79,7 @@ in the checked-out Dockerfile — record any such change as a local deviation).
 
 ## credential.toml (bot account — secret, never commit)
 
-Create `server/bili-auth/credential.toml` (mounted read-only at `/app/credential.toml`):
+Create `bili-auth/credential.toml` (mounted read-only at `/app/credential.toml`):
 
 ```toml
 cookies = "<bot account cookie string copied from browser request headers>"
@@ -98,7 +97,7 @@ refresh_token = "<localStorage['ac_time_value'] from the bot browser session>"
 
 ## config.toml (service config — hmac_key is secret)
 
-Create `server/bili-auth/config.toml` (mounted read-only at `/app/config.toml`).
+Create `bili-auth/config.toml` (mounted read-only at `/app/config.toml`).
 Start from the upstream `server/config.toml` and set at least:
 
 ```toml
@@ -130,7 +129,7 @@ moved into the volume, initialize the schema there once before first start
 (the schema file ships in the image at `/app/schema_sqlite3.sql`):
 
 ```sh
-cd server/bili-auth
+cd bili-auth
 cp .env.example .env   # adjust BILI_AUTH_BIND if needed
 docker compose build
 docker compose run --rm bili-auth python3 -c \
@@ -157,7 +156,7 @@ Enablement (`enabled=1`) stays a separate user-authorized Admin action.
 ## Runtime integration semantics
 
 - `BILI_AUTH_ORIGIN` absent/invalid → bilibili not assembled → honest
-  `provider_disabled` (`parseBiliAuthOrigin`, `apps/api/src/provider-assembly.ts`).
+  `provider_disabled` (`parseBiliAuthOrigin`, `api/src/provider-assembly.ts`).
 - Health probe `GET /api/status` with a TTL circuit breaker: `degraded`/down →
   bilibili-only `provider_disabled`; other providers unaffected
   (`refreshBiliAuthBridge` / `requireEnabledProvider`).

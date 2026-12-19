@@ -1,5 +1,5 @@
-P4 state-forward patch for icyux/bili-auth
-==========================================
+Forward OAuth state patch for icyux/bili-auth
+==============================================
 Upstream pin: c0fe76b094be3d3a5b64b1200eaf72dc774549be (v0.7.3)
 File:         server/static/authorize.js
 Apply:        patch -p1 < 0001-forward-oauth-state.patch   (from the repo root)
@@ -20,11 +20,11 @@ Source verification at the pinned commit shows upstream authorize.js
         window.location.href = redirect + `code=${code}`;
     }
 
-Without this patch every bilibili callback fails the state check (proven by the
-negative leg in apps/api/test/provider-assembly.workerd.integration.mjs:
-"P4 state-forward gap"). This is a supply-chain-visible local modification of the
-pinned upstream; it is documented in docs/development/s6/BILI_AUTH_DEPLOY_RUNBOOK.md
-and must be re-applied/re-verified on every upstream bump.
+Without this patch every bilibili callback fails the state check (covered by
+the negative test in api/test/provider-assembly.workerd.integration.mjs). This
+is a supply-chain-visible local modification of the pinned upstream; it is
+documented in docs/OAUTH_PROVIDERS_AND_BRIDGES.md and must be re-applied and
+re-verified on every upstream bump.
 
 The patch captures the incoming `state` parameter into a module global and
 forwards it verbatim (URL-encoded) on the callback redirect. It changes nothing

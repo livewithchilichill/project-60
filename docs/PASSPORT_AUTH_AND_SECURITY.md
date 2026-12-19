@@ -1,7 +1,7 @@
 # Passport 认证引擎、安全策略与前端规格
 
 > 适用项目：`project-60`  
-> 核心后端：`apps/api/src/identity-*.ts`、`passport-*.ts`、`email-delivery.ts`、`worker.ts`  
+> 核心后端：`api/src/identity-*.ts`、`passport-*.ts`、`email-delivery.ts`、`worker.ts`
 > 迁移基础：`0024`、`0026`、`0027`、`0028`、`0031`
 
 ---
@@ -10,7 +10,7 @@
 
 1. **架构选型与双版本验证**：
    - 采用锁定版 `better-auth@1.7.15` + `@better-auth/kysely-adapter@1.7.15` + `@better-auth/passkey@1.7.15`（与 `1.7.27` 维护版本完成同库 `A → B → A` 往返矩阵验证，确保不依赖私有内部 API 或 fork 引擎）。
-   - **唯一认证写入源**：Better Auth 独占管理 `user` / `session` / `account` / `verification` / `passkey` 认证生命周期写入；Worker（`apps/api`）保留脱敏用户投影、角色/封禁/epoch/审计与业务授权，**永久禁止双写**。Node IAM（`server/`）生产路径已退役，仅保留在本地作连续性对照测试。
+   - **唯一认证写入源**：Better Auth 独占管理 `user` / `session` / `account` / `verification` / `passkey` 认证生命周期写入；Worker（`api`）保留脱敏用户投影、角色/封禁/epoch/审计与业务授权，**永久禁止双写**。独立 Node IAM 实现的生产写入路径已退役，仅保留作历史连续性对照测试。
 2. **结构化适配器与摘要隔离**：
    - 通过官方 `@better-auth/kysely-adapter` 的 `customTransformInput` / `customTransformOutput` 在结构化查询层完成令牌摘要转换（`SHA-256(token)`），彻底替代正则 SQL 拦截；
    - 数据库 `session.token` 与响应 JSON 永远不包含原始明文会话令牌，明文仅存于进程内存与签名 Cookie 通道；
@@ -24,7 +24,7 @@
 - 历史用户 UUID、scrypt 密码哈希字节与七平台 provider `subject` 原样保持，禁止任何身份重建或隐式合并。
 - **双唯一约束（数据库索引级原子拒绝）**：`ba_account_provider_subject (providerId, accountId)` 与 `ba_account_user_provider (userId, providerId)`。禁止应用层预查询代替数据库唯一约束；同邮箱 OAuth 登录对未显式关联的已有账号一律拒绝（`account_not_linked`），绝不静默关联。
 - **`username` 约束**：3–32 位（trim / lowercase / 字符集校验），作为主登录名入口。
-- **存量无邮箱账号完全豁免**：历史上无邮箱的存量账号（含 `lwcc-admin`、`lwcc-media`）使用不可投递的 `.placeholder.invalid` 保留域合成邮箱（`emailVerified = 0`），**永久禁止用合成邮箱登录或找回密码**；登录与原有操作照常，面板提供自愿绑定真实邮箱入口。
+- **存量无邮箱账号完全豁免**：历史上无邮箱的存量账号使用不可投递的 `.placeholder.invalid` 保留域合成邮箱（`emailVerified = 0`），**永久禁止用合成邮箱登录或找回密码**；登录与原有操作照常，面板提供自愿绑定真实邮箱入口。
 
 ### 2. Cookie、CSRF 与连续性头
 - **Cookie 规范**：生产 HTTPS 严格解析 `__Secure-better-auth.session_token`（`HttpOnly; SameSite=Lax; Secure; Path=/; Domain=.livewith.cc`），7 天 TTL、24h `updateAge`、禁用 Cookie Cache；引擎 `baseURL` 钉死 `PASSPORT_ORIGIN`，防止多域漂移。
@@ -49,13 +49,13 @@
 - **定位**：**仅作二次验证（2FA），永久禁止免密主登录**。官方 `/passkey/generate-authentication-options` 与 `verify-authentication` 均被钩子封禁（403 `passkey_passwordless_disabled`）。
 - **双路径拦截**：覆盖 `/sign-in/username`、`sign-in/social` 与 `/callback/:id`。已启用 Passkey 的用户在首步校验通过后，引擎撤销临时会话、写入 TTL 600s 的 `verification` 待验行并签发加密 `passkey` 挑战 Cookie（不签发正式会话 Cookie，返回 `twoFactorRedirect: true` 或 302 至 Passport 挑战页）；后端经 `readPendingIdentifier` 恒时 HMAC 验签 Cookie 并校验 DB 行后才展示验证按钮。
 - **防爆破上限**：单挑战最多 5 次尝试，累计失败 10 次锁定 900s；用户面板支持 Passkey 的注册、列表与撤销（需 fresh session）。
-- **管理员恢复**：前后端已完整闭环——后端 `POST /api/admin/identity/system/passkey-reset` 与前端 Dashboard `users` 工作区（`apps/admin/src/UserPasskeyResetPanel.tsx` + `passkey-reset-transport.ts`）均骑行 `identity:system:update` 五段式 Step-Up 清除目标用户全部 Passkey 行并写入审计（不改角色/封禁/既有会话，已于 `a739fd2` 验收提交）。
+- **管理员恢复**：前后端已完整闭环——后端 `POST /api/admin/identity/system/passkey-reset` 与前端 Dashboard `users` 工作区（`dashboard/src/UserPasskeyResetPanel.tsx` + `passkey-reset-transport.ts`）均骑行 `identity:system:update` 五段式 Step-Up 清除目标用户全部 Passkey 行并写入审计（不改角色/封禁/既有会话）。
 
 ---
 
 ## 五、邮箱验证与五档敏感操作策略（`0031` 已上线生产）
 
-### 1. 发信端口（`apps/api/src/email-delivery.ts`）
+### 1. 发信端口（`api/src/email-delivery.ts`）
 - 绑定 Cloudflare Email Service `send_email`（环境变量名 `EMAIL`），固定发件人 `Live with ChiliChill <noreply@livewith.cc>`，作为全系统唯一发信出口；端口缺失或失败时返回具体 `503 email_delivery_not_ready` / `email_send_failed`，绝不伪造成功。
 - `GET /api/passport/health` 的 `resetDelivery` 由端口就绪事实动态驱动（现网为 `'ready'`）。
 

@@ -1,13 +1,13 @@
 # GitHub reads this file from the repository root.
 
-*                               @livewithchilichill/project-60-maintainers
-/api/                           @livewithchilichill/project-60-api
-/dashboard/                     @livewithchilichill/project-60-console
-/cap-service/                   @livewithchilichill/project-60-api
-/bili-auth/                     @livewithchilichill/project-60-api
-/protocol/                      @livewithchilichill/project-60-protocol
-/packages/                      @livewithchilichill/project-60-maintainers
-/shared/                        @livewithchilichill/project-60-api
-/scripts/                       @livewithchilichill/project-60-maintainers
-/.github/                       @livewithchilichill/project-60-maintainers
-/SECURITY.md                    @livewithchilichill/project-60-maintainers
+*                               @zukunftsholz
+/api/                           @zukunftsholz
+/dashboard/                     @zukunftsholz
+/cap-service/                   @zukunftsholz
+/bili-auth/                     @zukunftsholz
+/protocol/                      @zukunftsholz
+/packages/                      @zukunftsholz
+/shared/                        @zukunftsholz
+/scripts/                       @zukunftsholz
+/.github/                       @zukunftsholz
+/SECURITY.md                    @zukunftsholz

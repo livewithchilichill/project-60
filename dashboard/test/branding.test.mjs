@@ -37,9 +37,12 @@ test('Dashboard naming preserves the main-site return name, product and technica
   assert.match(app, /export function AdminApp\(/);
 });
 
-test('Dashboard README distinguishes the display name from the package and queued business cards', () => {
+test('Dashboard README documents the standalone package, scope and commands without legacy handoffs', () => {
   assert.equal(readme.split(/\r?\n/)[0], '# ' + brand);
   assert.ok(readme.includes('`@lwcc/admin`'));
   assert.ok(readme.includes('`/admin/`'));
-  assert.match(readme, /A2.*A3.*A4/);
+  assert.ok(readme.includes('npm run check --workspace @lwcc/admin'));
+  assert.ok(readme.includes('npm run build --workspace @lwcc/admin'));
+  assert.ok(readme.includes('npm run test --workspace @lwcc/admin'));
+  assert.doesNotMatch(readme, /A2.*A3.*A4|a739fd2|apps\/admin|console-assembly|ilwcc/);
 });

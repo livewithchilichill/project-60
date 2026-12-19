@@ -9,7 +9,7 @@
 
 1. **中央身份唯一真相（Wikimedia CentralAuth 模式）**：
    - 网群内所有站点共用同一全局账号主键 `users.id`（UUID），禁止任何接入站点自建平行密码库、复制账号表或引入「仅本站」身份字段；
-   - `hengshan-park`（Lw/CC 主站与社区）是网群第一站，附属站 `iLwCC`（`i.livewith.cc`）为第二站演示接入，未来可继续承接其他站点（及远期 `707o.cc` 数据迁移后的人格映射）。
+   - `hengshan-park`（Lw/CC 主站与社区）是网群第一站，附属站 `iLwCC`（`i.livewith.cc`）为第二站演示接入，未来可继续承接其他站点。
 2. **「总 - 系统 - 分」控制台结构**：
    - **总（Platform，`console`）**：控制面板自身治理——平台概览、站点目录与接入、管理员权限与平台设置；
    - **系统（System，`passport`）**：置顶且不可移除的第一公民伪分站——全局用户/角色/封禁、OAuth 登录方式与邮箱策略配置、管理员操作审计；
@@ -23,8 +23,8 @@
 
 | 阶段 | 范围与内容 | 当前状态 |
 | --- | --- | --- |
-| **核心上线（S6-ID + Passkey + 邮箱验证）** | Better Auth 1.7.15 单写源、`passport.livewith.cc` M3E 界面、账户面板与头像消毒、Passkey 2FA（W1）、Cloudflare `send_email` 注册强制验证/换绑/找回密码/五档安全策略（`0031`）、Admin `passkeyReset` 五段式恢复 UI | **核心已上线生产，Stage 2 收口完成**（`S6-ID-JOINT` 9/9 通过、`a739fd2` 已补齐 `passkeyReset` UI 并校准 `github.pkce = false`） |
-| **P1：控制台多站点就绪** | 云厂商风格三层壳、外部 VI 模板直接套用、D1 站点注册表（`0030`）、WeakMap 站点权威侧信道、功能化 scope、声明式端点 seam | **已上线生产并完成 `iLwCC`（`i.livewith.cc`）提交（`5ada62a`）与 35/35 生产探针验证（`f1a445c6`）** |
+| **核心上线（S6-ID + Passkey + 邮箱验证）** | Better Auth 1.7.15 单写源、`passport.livewith.cc` M3E 界面、账户面板与头像消毒、Passkey 2FA（W1）、Cloudflare `send_email` 注册强制验证/换绑/找回密码/五档安全策略（`0031`）、Admin `passkeyReset` 五段式恢复 UI | **已上线生产**（含 `passkeyReset` UI，`github.pkce = false` 已校准） |
+| **P1：控制台多站点就绪** | 云厂商风格三层壳、外部 VI 模板直接套用、D1 站点注册表（`0030`）、WeakMap 站点权威侧信道、功能化 scope、声明式端点 seam | **已上线生产并完成 `iLwCC`（`i.livewith.cc`）第二站接入与 35/35 生产探针验证** |
 | **P2：Zero-Code 接入与完整委托** | 声明式站点清单提交注册 + 完整 `site-scoped grants`（基于站点内 `grants:manage` 权限派生与委托上限控制，放宽四道全局专属门） | **未启动**（规划在阶段 4 解耦前后按需启动） |
 | **P3：外部 RP / OIDC Provider 出口** | 正式对外签发 OIDC / OAuth2 Token 供独立部署的外部站点（含拆仓后的 `hengshan-park` 或第三方 RP）登录接入 | **未启动**（当前仅保留约束与不阻碍演进的边界） |
 | **P4：物理拆仓** | 将 `project-60`（Passport + Dashboard）与 `hengshan-park`（地图 + 社区）拆分为独立仓库与独立部署单元 | **规划于阶段 4 正式解耦执行** |

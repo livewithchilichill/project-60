@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Passport identity, console framework, and shared @lwcc/* packages for Live with ChiliChill.",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "Apache-2.0",
   "engines": {
     "node": ">=24.0.0"
   },

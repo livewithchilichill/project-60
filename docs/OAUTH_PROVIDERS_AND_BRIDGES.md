@@ -2,7 +2,7 @@
 
 > 适用项目：`project-60`  
 > 核心配置表：`identity_provider_config`（`0024` + `0029`）  
-> 相关代码：`apps/api/src/passport-plugins.ts`、`provider-assembly.ts`、`identity-runtime.ts`、`server/bili-auth/`
+> 相关代码：`api/src/passport-plugins.ts`、`provider-assembly.ts`、`identity-runtime.ts`、`bili-auth/`
 
 ---
 
@@ -14,7 +14,7 @@
 | --- | --- | --- | --- | --- |
 | **1. Google** | 内置 `official` | OAuth2 + PKCE (`S256`)，`openid profile` | Google `sub` | **个人主体可建（W2 首期候选）**。<100 用户测试豁免；生产需验证同意屏幕与域名。 |
 | **2. Microsoft** | 内置 `official` | Entra ID `/common` + PKCE (`S256`)，`openid profile` | Microsoft `sub` | **个人主体可建（W2 首期候选）**。单应用支持登记多条环境回调 URL。 |
-| **3. GitHub** | 内置 `official` | OAuth App（**不支持 PKCE**，`pkce: false`），`read:user` | GitHub numeric ID | **个人主体可建（W2 首期候选）**。免审核；单 OAuth App 仅支持单一回调域（多环境须建多 App）；CSRF 完全依赖 `state`（已于 `a739fd2` 将 `PROVIDER_DEFINITIONS.github.pkce` 校准为 `false`）。 |
+| **3. GitHub** | 内置 `official` | OAuth App（**不支持 PKCE**，`pkce: false`），`read:user` | GitHub numeric ID | **个人主体可建（W2 首期候选）**。免审核；单 OAuth App 仅支持单一回调域（多环境须建多 App）；CSRF 完全依赖 `state`，`PROVIDER_DEFINITIONS.github.pkce` 已校准为 `false`。 |
 | **4. 哔哩哔哩** | `generic`（`0029` 修正） | 自托管 `icyux/bili-auth` OAuth 桥，**无 PKCE / 无 scope** | 用户数字 `uid` (`mid`) | **后置路线（用户知情接受非官方风控风险）**。因官方 openhome 暂未开放个人开发者，选定自托管私信鉴权桥（见 §三）。 |
 | **5. QQ** | `generic` | QQ 互联 OAuth2 | `openid` | **本轮暂无法落地**。网站与回调域须具备同主体 ICP 备案；取得资质后另卡启用。 |
 | **6. 微信** | 内置 `official` | 开放平台网站应用扫码（`qrconnect`） | `unionid \|\| openid` | **本轮暂无法落地**。须企业主体与 300 元认证；注意历史 `openid` 迁移须映射 alias 防冲突。 |
@@ -44,16 +44,16 @@
 
 1. **供应链钉死与禁令**：
    - **严禁使用第三方公开实例**（如 `bili-auth.icyu.me`），防止授权流被观测或用户/bot 会话泄漏；
-   - 部署产物位于 `server/bili-auth/`（Docker Compose + README），源码精确钉住上游 commit **`c0fe76b094be3d3a5b64b1200eaf72dc774549be`**（`v0.7.3`，Apache-2.0，不拉取浮动 `:latest` 镜像）。
+   - 部署产物位于 `bili-auth/`（Docker Compose + README），源码精确钉住上游 commit **`c0fe76b094be3d3a5b64b1200eaf72dc774549be`**（`v0.7.3`，Apache-2.0，不拉取浮动 `:latest` 镜像）。
 2. **必需本地补丁**：
-   - `server/bili-auth/patches/0001-forward-oauth-state.patch`：修复上游 `authorize.js` 丢弃 `state` 查询参数的问题，确保 Better Auth `auth-state:` 单次消费 CSRF 校验通过。每次升级上游必须重验该补丁。
+   - `bili-auth/patches/0001-forward-oauth-state.patch`：修复上游 `authorize.js` 丢弃 `state` 查询参数的问题，确保 Better Auth `auth-state:` 单次消费 CSRF 校验通过。每次升级上游必须重验该补丁。
 3. **非标准适配与隔离**：
    - Token 端点走 query 参数返回 `{ token, user: { uid, name, avatar } }`，通过 `provider-assembly.ts` 中的 `getToken` / `getUserInfo` 钩子适配；
    - 无邮箱返回时生成专属命名空间占位地址 `<uid>@lwcc-bilibili-oauth.placeholder.invalid`（不与迁移命名空间碰撞，且禁止用于密码登录/找回）；
    - B 站登录用户会话与 DM challenge 态留在 `bili-auth` 内部，不进本站 D1。
 4. **健康探针、熔断与运维**：
    - 通过 `ctx.waitUntil` 异步刷新 `{BILI_AUTH_ORIGIN}/api/status`（TTL 30s，不阻塞请求热路径）；一旦返回 `degraded`、超时或不可达，仅自动熔断降级 `bilibili` 为诚实 `provider_disabled`，其余平台不受影响；
-   - **自托管部署与配置要点**（详见 [project-60/bili-auth/README.md](../bili-auth/README.md)）：
+   - **自托管部署与配置要点**（详见 [bili-auth/README.md](../bili-auth/README.md)）：
      - 容器端口 80 仅绑定 loopback（`BILI_AUTH_BIND=127.0.0.1:8080`），由外部反向代理终结 HTTPS（`BILI_AUTH_ORIGIN=https://<实例 host>`）；
      - 挂载只读 `credential.toml`（完整 bot Cookie 串与 `localStorage['ac_time_value']`，提取后**必须清空浏览器侧 B 站 Cookie** 防刷新失效）与 `config.toml`（持久化 SQLite `/app/db/bili-auth.db3`，必须固定 64B base64 `[oauth_service] hmac_key`，首次以镜像内 `/app/schema_sqlite3.sql` 建表）；
      - 在实例 `/oauth/application/new` 注册时，`prefix` 必须设为精确回调 URI `https://passport.livewith.cc/api/auth/callback/bilibili`；

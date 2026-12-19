@@ -1,8 +1,8 @@
 # Live with ChiliChill — project-60
 
-`project-60` 是 Live with ChiliChill（Lw/CC）的私有身份与公共底座仓库：Passport 身份系统、控制台框架与 `console` / Passport 模块、Cap 人机验证、B 站验证桥，以及随本仓发布的共享 `@lwcc/*` 包。
+`project-60` 是 Live with ChiliChill 的网群身份与公共底座仓库：Passport 身份系统、控制台框架与 `console` / Passport 模块、Cap 人机验证、B 站验证桥，以及随本仓发布的共享 `@lwcc/*` 包。
 
-本仓不包含第一站的帖文、评论、审核、媒体或地图源码；`dashboard.livewith.cc` 的统一装配仍由私有集成仓库负责。软件许可证为私有库占位，尚待发布审查决定。
+本仓不包含第一站的帖文、评论、审核、媒体或地图源码；`dashboard.livewith.cc` 的统一装配由外部组合入口负责。本仓原创软件代码采用 Apache License 2.0。
 
 ## 目录
 
@@ -42,8 +42,13 @@ npm run test
 npm run pack:packages
 ```
 
-默认在仓库同级的 `.packed-lwcc/` 生成六个 `lwcc-*-0.1.0.tgz`：`contracts`、`browser-ports`、`identity-protocol`、`edge-core`、`ui`、`console-sdk`。`hengshan-park` 可通过私有 GitHub Packages 或该离线 `.tgz` 包目录消费它们；干跑导出树使用相对路径 `../.packed-lwcc/*.tgz`，不含本机绝对路径。
+默认在仓库同级的 `.packed-lwcc/` 生成六个 `lwcc-*-0.1.0.tgz`：`contracts`、`browser-ports`、`identity-protocol`、`edge-core`、`ui`、`console-sdk`。`hengshan-park` 可通过 GitHub Packages 或该离线 `.tgz` 包目录消费它们；干跑导出树使用相对路径 `../.packed-lwcc/*.tgz`，不含本机绝对路径。
 
 ## 安全
 
 漏洞报告方式见 [SECURITY.md](SECURITY.md)。提交前请确认没有真实 `database_id`、Cloudflare account id、密钥或本机绝对路径。
+
+## 许可与归属
+
+- 原创软件代码采用 [Apache-2.0](LICENSE) 开源；版权与上游归属见 [NOTICE](NOTICE)，第三方资产与依赖许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+- 本项目由 zukunftsholz 代表厚嘴唇星网络信息中心（PNIC）与 Live with ChiliChill 网群维护，简称 PNIC & Lw/CC，门户 https://nic.livewith.cc。这是一个非商业乐迷社区项目，与独立音乐组合 ChiliChill 无官方关联；相关品牌名称与演出资料仅作非商业合理使用，商业复用或无关部署须移除相关标识，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

@@ -1,0 +1,17 @@
+Live with ChiliChill — project-60
+Copyright 2026 zukunftsholz
+Copyright 2026 Poutling Network Information Centre & Live with ChiliChill Network Contributors
+
+Maintained by zukunftsholz for Poutling Network Information Centre & Live with ChiliChill Network, abbreviated PNIC & Lw/CC; portal: https://nic.livewith.cc.
+中文全称：厚嘴唇星网络信息中心（PNIC）与 Live with ChiliChill 网群；简称 PNIC & Lw/CC；门户：https://nic.livewith.cc。
+
+## ChiliChill Brand & Intellectual Property Notice
+
+The Apache License, Version 2.0 covers only original software code in this repository. It grants no rights to the ChiliChill name, musical works, visual marks, tours, live performances, or community concepts. References in this repository are limited to non-commercial nominative fair use; commercial reuse or unrelated deployments must remove all ChiliChill-related names, marks, and references.
+
+See THIRD_PARTY_NOTICES.md for the full bilingual brand notice and third-party asset licenses.
+
+## Upstream attribution
+
+- `cap-service`: includes immutable browser and WebAssembly assets from `@cap.js/wasm@0.0.8`, `cap-widget@0.1.65`, and `capjs-core@0.1.23`, published under Apache-2.0. See `cap-service/THIRD_PARTY_NOTICES.md`.
+- `bili-auth`: self-hosted OAuth bridge artifacts based on `icyux/bili-auth` under Apache-2.0, pinned at upstream commit `c0fe76b094be3d3a5b64b1200eaf72dc774549be` with the documented local state-forward patch. See `bili-auth/README.md`.
