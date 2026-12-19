@@ -28,13 +28,13 @@
 ```sh
 npm ci
 npm run check
-npm run test
 npm run build
+npm run test
 ```
 
-- `npm run check`：仓库边界、schema 耦合、迁移基线预检与各 workspace 检查/单测。
-- `npm run test`：各 workspace 测试脚本。
-- `npm run build`：Worker、Dashboard 与控制台构建；`cap-service` 以 `wrangler deploy --dry-run` 验证打包。
+- `npm run check`：仓库边界、schema 耦合、迁移基线预检与各 workspace 静态检查（`tsc -p tsconfig.json`，`packages/ui` 另含 typescale 校验），不运行测试或构建。
+- `npm run build`：各 workspace 构建（Dashboard、`api` Worker 与 `cap-service`）；`cap-service` 以 `wrangler deploy --dry-run` 验证打包，该命令在构建阶段仅执行一次，产物写入 `cap-service/dist/`。
+- `npm run test`：各 workspace 测试脚本，每个测试恰好执行一次；包含 `cap-service` 的真实 workerd + D1 集成测试与 `api/test/worker.workerd.smoke.mjs` 的真实 workerd + D1 冒烟测试。`cap-service` 在 `dist/index.js` 不存在时会自动先构建；`api` 冒烟测试依赖先执行 `npm run build`。
 
 ## 打包共享包
 

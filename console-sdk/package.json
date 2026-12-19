@@ -10,7 +10,7 @@
     "./control.css": "./src/control.css"
   },
   "scripts": {
-    "check": "tsc -p tsconfig.json && node --import ./test/test-host.mjs --test --test-isolation=none test/*.test.mjs",
+    "check": "tsc -p tsconfig.json",
     "test": "node --import ./test/test-host.mjs --test --test-isolation=none test/*.test.mjs"
   },
   "dependencies": {
@@ -18,5 +18,8 @@
     "@lwcc/contracts": "0.1.0",
     "@refinedev/core": "5.0.12",
     "react": "19.3.0"
-  }
+  },
+  "files": [
+    "src"
+  ]
 }

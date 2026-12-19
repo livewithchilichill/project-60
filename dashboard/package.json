@@ -13,7 +13,7 @@
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5174 --configLoader native",
-    "check": "tsc -p tsconfig.json && node --import ./src/console-sdk-host.ts --test --test-isolation=none test/*.test.mjs",
+    "check": "tsc -p tsconfig.json",
     "test": "node --import ./src/console-sdk-host.ts --test --test-isolation=none test/*.test.mjs",
     "build": "tsc -p tsconfig.json && vite build --configLoader native"
   },

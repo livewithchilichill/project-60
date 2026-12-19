@@ -23,7 +23,8 @@
   },
   "scripts": {
     "generate:typescale": "node scripts/build-typescale.mjs",
-    "check": "tsc -p tsconfig.json && node scripts/build-typescale.mjs --check && node --test --test-isolation=none test/*.test.mjs"
+    "check": "tsc -p tsconfig.json && node scripts/build-typescale.mjs --check",
+    "test": "node --test --test-isolation=none test/*.test.mjs"
   },
   "dependencies": {
     "@lit/react": "1.0.8",
@@ -40,5 +41,8 @@
     "@types/react": "19.3.0",
     "react": "19.3.0",
     "react-dom": "19.3.0"
-  }
+  },
+  "files": [
+    "src"
+  ]
 }

@@ -60,9 +60,9 @@
   },
   "scripts": {
     "build": "node scripts/build-worker.mjs",
-    "check": "tsc -p tsconfig.json && npm run test",
-    "test:passport:browser": "node --test test/passport-appearance.browser.mjs",
-    "test": "node --experimental-strip-types --test --test-isolation=none test/cap-client.test.mjs test/admin-cap.test.mjs test/step-up-assertion-issuer.test.mjs test/authorization-snapshot.test.mjs test/step-up-policy.test.mjs test/identity-service.test.mjs test/hengshan-service.test.mjs test/worker.test.mjs test/dual-worker-fixes.test.mjs"
+    "check": "tsc -p tsconfig.json",
+    "test": "node --experimental-strip-types --test --test-isolation=none test/cap-client.test.mjs test/admin-cap.test.mjs test/step-up-assertion-issuer.test.mjs test/authorization-snapshot.test.mjs test/step-up-policy.test.mjs test/identity-service.test.mjs test/hengshan-service.test.mjs test/worker.test.mjs test/dual-worker-fixes.test.mjs && npm run test:workerd",
+    "test:workerd": "node --experimental-strip-types --test --test-isolation=none test/worker.workerd.smoke.mjs"
   },
   "dependencies": {
     "@better-auth/kysely-adapter": "1.7.15",
