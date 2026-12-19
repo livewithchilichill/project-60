@@ -1,0 +1,45 @@
+# Build and publish the six shared @lwcc/* tarballs as a public GitHub Release
+# when a packages-v* tag is pushed.
+name: release-packages
+
+on:
+  push:
+    tags:
+      - "packages-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      - name: Pack and audit shared @lwcc/* tarballs
+        run: |
+          node scripts/pack-packages.mjs --out .release-packages
+          test "$(find .release-packages -maxdepth 1 -name 'lwcc-*.tgz' | wc -l)" -eq 6
+          for tgz in .release-packages/lwcc-*.tgz; do
+            echo "=== $tgz ==="
+            tar -tzf "$tgz" | tee /tmp/tgz-list.txt
+            if grep -Eq '^package/(test/|scripts/|tsconfig\.json$)' /tmp/tgz-list.txt; then
+              echo "Forbidden file found in $tgz" >&2
+              exit 1
+            fi
+          done
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" .release-packages/lwcc-*.tgz \
+            --title "Shared @lwcc/* packages (${GITHUB_REF_NAME})" \
+            --notes "Immutable release tarballs for the six shared @lwcc/* packages built from ${GITHUB_SHA}."

@@ -36,13 +36,17 @@ npm run test
 - `npm run build`：各 workspace 构建（Dashboard、`api` Worker 与 `cap-service`）；`cap-service` 以 `wrangler deploy --dry-run` 验证打包，该命令在构建阶段仅执行一次，产物写入 `cap-service/dist/`。
 - `npm run test`：各 workspace 测试脚本，每个测试恰好执行一次；包含 `cap-service` 的真实 workerd + D1 集成测试与 `api/test/worker.workerd.smoke.mjs` 的真实 workerd + D1 冒烟测试。`cap-service` 在 `dist/index.js` 不存在时会自动先构建；`api` 冒烟测试依赖先执行 `npm run build`。
 
-## 打包共享包
+## 打包与发布共享包
+
+推送 `packages-v*` tag 会由 [`.github/workflows/release-packages.yml`](.github/workflows/release-packages.yml) 自动打包、审计并发布六个 `lwcc-*.tgz` 到公开 GitHub Release（`contracts`、`browser-ports`、`identity-protocol`、`edge-core`、`ui`、`console-sdk`），供 `hengshan-park` 等仓库免鉴权直接消费。
+
+如需本地离线联调未发布改动，可在仓库根目录执行：
 
 ```sh
 npm run pack:packages
 ```
 
-默认在仓库同级的 `.packed-lwcc/` 生成六个 `lwcc-*-0.1.0.tgz`：`contracts`、`browser-ports`、`identity-protocol`、`edge-core`、`ui`、`console-sdk`。`hengshan-park` 可通过 GitHub Packages 或该离线 `.tgz` 包目录消费它们；干跑导出树使用相对路径 `../.packed-lwcc/*.tgz`，不含本机绝对路径。
+默认在仓库同级的 `.packed-lwcc/` 生成同样六个 `lwcc-*-0.1.0.tgz`。
 
 ## 安全
 
