@@ -1,0 +1,29 @@
+{
+  "name": "@lwcc/admin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/dashboard-registry.ts",
+    "./app": "./src/AdminApp.tsx",
+    "./lw": "./src/lw/config.ts",
+    "./styles.css": "./src/styles.css",
+    "./lw-tokens.css": "./src/lw-tokens.css",
+    "./lw-dashboard.css": "./src/lw-dashboard.css"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5174 --configLoader native",
+    "check": "tsc -p tsconfig.json && node --import ./src/console-sdk-host.ts --test --test-isolation=none test/*.test.mjs",
+    "test": "node --import ./src/console-sdk-host.ts --test --test-isolation=none test/*.test.mjs",
+    "build": "tsc -p tsconfig.json && vite build --configLoader native"
+  },
+  "dependencies": {
+    "@lwcc/browser-ports": "0.1.0",
+    "@lwcc/console-sdk": "0.1.0",
+    "@lwcc/contracts": "0.1.0",
+    "@lwcc/ui": "0.1.0",
+    "@refinedev/core": "5.0.12",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  }
+}

@@ -1,0 +1,106 @@
+/* Map Lw/CC Orbit / host tokens → Material 3 system tokens consumed by @m3e/*.
+   Preference order: --lwc-md-sys-* (production) → --lwc-* → --lw-* (dashboard) → --lwcc-* (package). */
+
+@import './orbit.css';
+
+:where(.lwcc-ui, [data-lwcc-ui], .app-shell, .appearance-root, [data-lw-palette], :root) {
+  --md-sys-color-primary: var(--lwc-md-sys-color-primary, var(--lwc-primary, var(--lw-primary, var(--lwcc-primary, #0b59ad))));
+  --md-sys-color-on-primary: var(--lwc-md-sys-color-on-primary, var(--lwc-on-primary, var(--lw-on-primary, var(--lwcc-on-primary, #ffffff))));
+  --md-sys-color-primary-container: var(--lwc-md-sys-color-primary-container, var(--lwc-primary-container, var(--lw-primary-container, var(--lwcc-primary-container, #d4e3ff))));
+  --md-sys-color-on-primary-container: var(--lwc-md-sys-color-on-primary-container, var(--lwc-on-primary-container, var(--lw-on-primary-container, var(--lwcc-on-primary-container, #00285a))));
+
+  --md-sys-color-secondary: var(--lwc-md-sys-color-secondary, var(--lwc-secondary, var(--lw-secondary, var(--lwcc-secondary, #3e7fc4))));
+  --md-sys-color-on-secondary: var(--lwc-md-sys-color-on-secondary, var(--lwc-on-secondary, var(--lw-on-secondary, var(--lwcc-on-secondary, #000000))));
+  --md-sys-color-secondary-container: var(--lwc-md-sys-color-secondary-container, var(--lwc-secondary-container, var(--lw-secondary-container, var(--lwcc-secondary-container, #d9e4f3))));
+  --md-sys-color-on-secondary-container: var(--lwc-md-sys-color-on-secondary-container, var(--lwc-on-secondary-container, var(--lw-on-secondary-container, var(--lwcc-on-secondary-container, #0a2544))));
+
+  --md-sys-color-tertiary: var(--lwc-md-sys-color-tertiary, var(--lwc-route, var(--lw-accent, var(--lwcc-accent, #8f5600))));
+  --md-sys-color-on-tertiary: var(--lwc-md-sys-color-on-tertiary, var(--lwc-on-tertiary, var(--lw-on-tertiary, var(--lwcc-on-tertiary, var(--md-sys-color-on-primary)))));
+  --md-sys-color-tertiary-container: color-mix(in srgb, var(--md-sys-color-tertiary) 22%, var(--md-sys-color-surface));
+  --md-sys-color-on-tertiary-container: var(--lwc-ink, var(--lw-ink, var(--lwcc-ink, #0a2544)));
+
+  --md-sys-color-error: var(--lwc-md-sys-color-error, var(--lwc-beacon, var(--lw-danger, var(--lwcc-danger, #bd234e))));
+  --md-sys-color-on-error: var(--lwc-md-sys-color-on-error, var(--lwc-on-error, var(--lw-on-error, var(--lwcc-on-error, var(--md-sys-color-on-primary)))));
+  --md-sys-color-error-container: color-mix(in srgb, var(--md-sys-color-error) 18%, var(--md-sys-color-surface));
+  --md-sys-color-on-error-container: var(--lwc-md-sys-color-on-error-container, var(--md-sys-color-on-surface));
+
+  /* The fixed roles deliberately retain the same foregrounds in night mode. */
+  --md-sys-color-primary-fixed: #d4e3ff;
+  --md-sys-color-primary-fixed-dim: #accbfa;
+  --md-sys-color-on-primary-fixed: #00285a;
+  --md-sys-color-on-primary-fixed-variant: #0a2544;
+  --md-sys-color-secondary-fixed: #d9e4f3;
+  --md-sys-color-secondary-fixed-dim: #c0d2e6;
+  --md-sys-color-on-secondary-fixed: #0a2544;
+  --md-sys-color-on-secondary-fixed-variant: #0f2a3d;
+  --md-sys-color-tertiary-fixed: #f4e2c3;
+  --md-sys-color-tertiary-fixed-dim: #e3b04b;
+  --md-sys-color-on-tertiary-fixed: #3d2f0d;
+  --md-sys-color-on-tertiary-fixed-variant: #0a2544;
+
+  --md-sys-color-background: var(--lwc-bg, var(--lw-bg, var(--lwcc-bg, #edf3fa)));
+  --md-sys-color-on-background: var(--lwc-ink, var(--lw-ink, var(--lwcc-ink, #0a2544)));
+  --md-sys-color-surface: var(--lwc-md-sys-color-surface, var(--lwc-surface, var(--lw-surface, var(--lwcc-surface, #fafdff))));
+  --md-sys-color-on-surface: var(--lwc-md-sys-color-on-surface, var(--lwc-ink, var(--lw-ink, var(--lwcc-ink, #0a2544))));
+  --md-sys-color-surface-variant: var(--lwc-surface-container, var(--lw-surface-container, var(--lwcc-surface-container, #e3ecf7)));
+  --md-sys-color-surface-bright: light-dark(var(--md-sys-color-surface), var(--md-sys-color-surface-container-high));
+  --md-sys-color-surface-dim: light-dark(var(--md-sys-color-surface-container-high), var(--md-sys-color-background));
+  --md-sys-color-on-surface-variant: var(--lwc-md-sys-color-on-surface-variant, var(--lwc-ink-muted, var(--lw-ink-2, var(--lwcc-ink-muted, #445f7d))));
+  --md-sys-color-surface-container-lowest: var(--lwc-bg, var(--lw-bg, var(--lwcc-bg, #edf3fa)));
+  --md-sys-color-surface-container-low: var(--lwc-surface, var(--lw-surface, var(--lwcc-surface, #fafdff)));
+  --md-sys-color-surface-container: var(--lwc-md-sys-color-surface-container, var(--lwc-surface-container, var(--lw-surface-container, var(--lwcc-surface-container, #e3ecf7))));
+  --md-sys-color-surface-container-high: var(--lwc-md-sys-color-surface-container-high, var(--lwc-surface-raised, var(--lw-surface-2, var(--lwcc-surface-raised, #dae6f5))));
+  --md-sys-color-surface-container-highest: var(--lwc-md-sys-color-surface-container-highest, var(--lwc-surface-raised, var(--lw-surface-2, var(--lwcc-surface-raised, #dae6f5))));
+
+  --md-sys-color-outline: var(--lwc-md-sys-color-outline, var(--lwc-outline, var(--lw-outline, var(--lwcc-outline, #687a8e))));
+  --md-sys-color-outline-variant: var(--lwc-md-sys-color-outline-variant, var(--lwc-line, var(--lw-line, var(--lwcc-line, #c0d2e6))));
+  --md-sys-color-shadow: #000000;
+  --md-sys-color-scrim: #000000;
+  --md-sys-color-inverse-surface: var(--lwc-md-sys-color-inverse-surface, var(--md-sys-color-on-surface));
+  --md-sys-color-inverse-on-surface: var(--lwc-md-sys-color-inverse-on-surface, var(--md-sys-color-surface));
+  --md-sys-color-inverse-primary: var(--lwc-md-sys-color-inverse-primary, var(--md-sys-color-primary-container));
+
+  --md-sys-shape-corner-none: 0;
+  --md-sys-shape-corner-extra-small: var(--lwc-shape-xs, var(--lw-shape-xs, var(--lwcc-shape-xs, 4px)));
+  --md-sys-shape-corner-small: var(--lwc-shape-sm, var(--lw-shape-sm, var(--lwcc-shape-sm, 8px)));
+  --md-sys-shape-corner-medium: var(--lwc-shape-md, var(--lw-shape-md, var(--lwcc-shape-md, 12px)));
+  --md-sys-shape-corner-large: var(--lwc-md-sys-shape-corner-large, var(--lwc-shape-lg, var(--lw-shape-lg, var(--lwcc-shape-lg, 16px))));
+  --md-sys-shape-corner-large-increased: var(--lwc-shape-lg-inc, var(--lw-shape-lg-inc, var(--lwcc-shape-lg-inc, 20px)));
+  --md-sys-shape-corner-extra-large: var(--lwc-md-sys-shape-corner-extra-large, var(--lwc-shape-xl, var(--lw-shape-xl, var(--lwcc-shape-xl, 28px))));
+  --md-sys-shape-corner-extra-large-increased: var(--lwc-shape-xl-inc, var(--lw-shape-xl-inc, var(--lwcc-shape-xl-inc, 32px)));
+  --md-sys-shape-corner-extra-extra-large: var(--lwc-md-sys-shape-corner-extra-extra-large, 48px);
+  --md-sys-shape-corner-full: var(--lwc-shape-full, var(--lw-shape-full, var(--lwcc-shape-full, 9999px)));
+  --md-sys-shape-corner-value-none: var(--md-sys-shape-corner-none);
+  --md-sys-shape-corner-value-extra-small: var(--md-sys-shape-corner-extra-small);
+  --md-sys-shape-corner-value-small: var(--md-sys-shape-corner-small);
+  --md-sys-shape-corner-value-medium: var(--md-sys-shape-corner-medium);
+  --md-sys-shape-corner-value-large: var(--md-sys-shape-corner-large);
+  --md-sys-shape-corner-value-large-increased: var(--md-sys-shape-corner-large-increased);
+  --md-sys-shape-corner-value-extra-large: var(--md-sys-shape-corner-extra-large);
+  --md-sys-shape-corner-value-extra-large-increased: var(--md-sys-shape-corner-extra-large-increased);
+  --md-sys-shape-corner-value-extra-extra-large: var(--md-sys-shape-corner-extra-extra-large);
+  --md-sys-shape-corner-extra-small-top: var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) 0 0;
+  --md-sys-shape-corner-large-top: var(--md-sys-shape-corner-large) var(--md-sys-shape-corner-large) 0 0;
+  --md-sys-shape-corner-large-start: var(--md-sys-shape-corner-large) 0 0 var(--md-sys-shape-corner-large);
+  --md-sys-shape-corner-large-end: 0 var(--md-sys-shape-corner-large) var(--md-sys-shape-corner-large) 0;
+  --md-sys-shape-corner-extra-large-top: var(--md-sys-shape-corner-extra-large) var(--md-sys-shape-corner-extra-large) 0 0;
+  --md-sys-state-hover-state-layer-opacity: .08;
+  --md-sys-state-focus-state-layer-opacity: .10;
+  --md-sys-state-pressed-state-layer-opacity: .10;
+
+  /* Spring tokens: @m3e reads "duration easing" as one value. Slow tier is intentionally
+     not bridged — Chartroom Orbit defines fast and default only, so @m3e keeps its own slow. */
+  --md-sys-motion-spring-fast-spatial: var(--lwc-md-sys-motion-spring-fast-spatial, var(--lwc-spring-fast-ms, var(--spring-fast-ms, var(--lw-spring-fast-ms, var(--lwcc-spring-fast-ms, 400ms)))) var(--lwc-spring-fast, var(--spring-fast, var(--lw-spring-fast, var(--lwcc-spring-fast, linear(0, 0.038 2.5%, 0.13 5%, 0.254 7.5%, 0.386 10%, 0.526 12.5%, 0.658 15%, 0.769 17.5%, 0.868 20%, 0.948 22.5%, 1.005 25%, 1.048 27.5%, 1.075 30%, 1.089 32.5%, 1.09 37.5%, 1.006 57.5%, 1))))));
+  --md-sys-motion-spring-default-spatial: var(--lwc-md-sys-motion-spring-default-spatial, var(--lwc-spring-default-ms, var(--spring-default-ms, var(--lw-spring-default-ms, var(--lwcc-spring-default-ms, 450ms)))) var(--lwc-spring-default, var(--spring-default, var(--lw-spring-default, var(--lwcc-spring-default, linear(0, 0.023 2.5%, 0.081 5%, 0.16 7.5%, 0.528 17.5%, 0.681 22.5%, 0.746 25%, 0.802 27.5%, 0.889 32.5%, 0.947 37.5%, 0.994 45%, 1.014 55%, 1))))));
+  --md-sys-motion-spring-fast-effects: var(--lwc-md-sys-motion-spring-fast-effects, var(--lwc-fx-fast-ms, var(--lw-fx-fast-ms, var(--lwcc-fx-fast-ms, 150ms))) var(--lwc-fx, var(--fx, var(--lw-fx, var(--lwcc-fx, cubic-bezier(.31, .94, .34, 1))))));
+  /* M3E default-effects has its own curve; Chartroom Orbit's single --fx is the fast-effects curve. */
+  --md-sys-motion-spring-default-effects: var(--lwc-md-sys-motion-spring-default-effects, 200ms cubic-bezier(.34, .80, .34, 1));
+
+  /* Easing tokens are effects-class (no overshoot); spatial springs belong to the spring tokens above. */
+  --md-sys-motion-easing-standard: cubic-bezier(.2, 0, 0, 1);
+  --md-sys-motion-easing-standard-accelerate: cubic-bezier(.3, 0, 1, 1);
+  --md-sys-motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
+  --md-sys-motion-easing-emphasized: var(--lwc-md-sys-motion-easing-expressive, var(--lwc-fx, var(--fx, var(--lw-fx, var(--lwcc-fx, cubic-bezier(.31, .94, .34, 1))))));
+  --md-sys-motion-easing-emphasized-accelerate: cubic-bezier(.3, 0, .8, .15);
+  --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(.05, .7, .1, 1);
+}

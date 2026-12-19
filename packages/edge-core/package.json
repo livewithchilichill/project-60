@@ -1,0 +1,24 @@
+{
+  "name": "@lwcc/edge-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./errors": "./src/errors.ts",
+    "./validation": "./src/validation.ts",
+    "./readiness": "./src/readiness.ts",
+    "./core-ports": "./src/core-ports.ts",
+    "./media-sanitizer": "./src/media-sanitizer.ts",
+    "./content-safety": "./src/content-safety.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json && node --test --test-isolation=none test/*.test.mjs"
+  },
+  "dependencies": {
+    "@lwcc/contracts": "0.1.0",
+    "@lwcc/identity-protocol": "0.1.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261011.1"
+  }
+}

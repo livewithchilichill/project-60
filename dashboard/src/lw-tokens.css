@@ -1,0 +1,182 @@
+@import './webfonts.css';
+
+/* Lw/CC Dashboard · Chartroom Orbit tokens
+   与主站 nautical 同源：三色板、字体三角色、M3E 形状与弹簧。
+   全部以 --lw- 前缀。切换：<html data-lw-palette="bad-aqua|bon-voyage|ahead-flank">。
+   兼容旧属性 data-lw-theme="day|night"（day→bad-aqua，night→ahead-flank）。 */
+
+
+@property --lw-sl {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
+:root {
+  --lw-display: 'Fraunces', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', Georgia, 'SimSun', serif;
+  --lw-sans: 'Atkinson Hyperlegible Next', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --lw-mono: 'Chivo Mono', 'Noto Sans SC', ui-monospace, 'Microsoft YaHei', Consolas, monospace;
+
+  --lw-t-headline: 400 clamp(1.625rem, 3vw, 2.375rem) / 1.15 var(--lw-display);
+  --lw-t-title: 500 1rem / 1.5rem var(--lw-sans);
+  --lw-t-body: 400 .875rem / 1.65 var(--lw-sans);
+  --lw-t-label: 500 .875rem / 1.25rem var(--lw-sans);
+  --lw-t-label-s: 500 .75rem / 1rem var(--lw-sans);
+  --lw-t-data: 400 .875rem / 1.25rem var(--lw-mono);
+  --lw-t-data-l: 400 2.25rem / 1 var(--lw-mono);
+
+  --lw-shape-xs: 4px;
+  --lw-shape-sm: 8px;
+  --lw-shape-md: 12px;
+  --lw-shape-lg: 16px;
+  --lw-shape-lg-inc: 20px;
+  --lw-shape-xl: 28px;
+  --lw-shape-xl-inc: 32px;
+  --lw-shape-full: 9999px;
+  --lw-r-card: var(--lw-shape-xl);
+  --lw-r-panel: var(--lw-shape-lg);
+  --lw-r-pill: var(--lw-shape-full);
+  --lw-r-pill-hover: var(--lw-shape-md);
+  --lw-r-press: var(--lw-shape-sm);
+
+  --lw-spring-fast: linear(0, 0.038 2.5%, 0.13 5%, 0.254 7.5%, 0.386 10%, 0.526 12.5%, 0.658 15%, 0.769 17.5%, 0.868 20%, 0.948 22.5%, 1.005 25%, 1.048 27.5%, 1.075 30%, 1.089 32.5%, 1.09 37.5%, 1.006 57.5%, 1);
+  --lw-spring-fast-ms: 400ms;
+  --lw-spring-default: linear(0, 0.023 2.5%, 0.081 5%, 0.16 7.5%, 0.528 17.5%, 0.681 22.5%, 0.746 25%, 0.802 27.5%, 0.889 32.5%, 0.947 37.5%, 0.994 45%, 1.014 55%, 1);
+  --lw-spring-default-ms: 450ms;
+  --lw-fx: cubic-bezier(.31, .94, .34, 1);
+  --lw-fx-fast-ms: 150ms;
+  --lw-fx-default-ms: 200ms;
+  --lw-ease: var(--lw-fx);
+  --lw-spring: var(--lw-spring-fast);
+
+  --lw-target: 40px;
+  --lw-elev-1: 0 1px 2px rgb(0 0 0 / .3), 0 1px 3px 1px rgb(0 0 0 / .15);
+  --lw-elev-3: 0 4px 8px 3px rgb(0 0 0 / .15), 0 1px 3px rgb(0 0 0 / .3);
+}
+
+@media (pointer: coarse) {
+  :root { --lw-target: 48px; }
+}
+
+/* ---------- Bad² Aqua（默认浅色） ---------- */
+:root,
+[data-lw-palette="bad-aqua"],
+[data-lw-theme="day"],
+html[data-palette="bad-aqua"] {
+  color-scheme: light;
+  --lw-bg: #edf3fa;
+  --lw-surface: #fafdff;
+  --lw-surface-container: #e3ecf7;
+  --lw-surface-2: #dae6f5;
+  --lw-ink: #0a2544;
+  --lw-ink-2: #445f7d;
+  --lw-line: #c0d2e6;
+  --lw-outline: #687a8e;
+  --lw-primary: #0b59ad;
+  --lw-on-primary: #ffffff;
+  --lw-primary-container: #d4e3ff;
+  --lw-on-primary-container: #00285a;
+  --lw-secondary-container: #d9e4f3;
+  --lw-on-secondary-container: #0a2544;
+  --lw-accent: #8f5600;
+  --lw-danger: #bd234e;
+  --lw-ok: #24783a;
+  --lw-warn: #8f5600;
+
+  --lw-rail: #0c3259;
+  --lw-rail-ink: #eef6ff;
+  --lw-rail-mute: #8fb4d8;
+  --lw-rail-active: #163f6e;
+  --lw-grid: rgb(11 89 173 / .08);
+  --lw-disc: #fafdff;
+  --lw-shadow-island: 0 6px 24px rgb(10 37 68 / .12), 0 1px 3px rgb(10 37 68 / .14);
+  --lw-glass: color-mix(in srgb, var(--lw-surface) 82%, transparent);
+  --lw-glass-edge: rgb(255 255 255 / .62);
+
+  --lw-ctx-console: #0c3259;
+  --lw-ctx-passport: #1d4d46;
+  --lw-ctx-site: #0b59ad;
+  --lw-ctx-ilwcc: #4c2d5c;
+  --lw-mark-file: mark-dotmap-d.svg;
+}
+
+/* ---------- Bon Voyage（暖纸浅色） ---------- */
+[data-lw-palette="bon-voyage"],
+html[data-palette="bon-voyage"] {
+  color-scheme: light;
+  --lw-bg: #eceee8;
+  --lw-surface: #f7f8f4;
+  --lw-surface-container: #e4e8e1;
+  --lw-surface-2: #dde2da;
+  --lw-ink: #0f2a3d;
+  --lw-ink-2: #44596a;
+  --lw-line: #bec8c3;
+  --lw-outline: #6b7a83;
+  --lw-primary: #1a5875;
+  --lw-on-primary: #ffffff;
+  --lw-primary-container: #c8e3f1;
+  --lw-on-primary-container: #0b3446;
+  --lw-secondary-container: #dae5df;
+  --lw-on-secondary-container: #0f2a3d;
+  --lw-accent: #8e6119;
+  --lw-danger: #b83a24;
+  --lw-ok: #24783a;
+  --lw-warn: #8e6119;
+
+  --lw-rail: #0f2a3d;
+  --lw-rail-ink: #dbe6ec;
+  --lw-rail-mute: #8fa6b4;
+  --lw-rail-active: #1f4a64;
+  --lw-grid: rgb(15 42 61 / .08);
+  --lw-disc: #f7f8f4;
+  --lw-shadow-island: 0 6px 24px rgb(10 37 68 / .12), 0 1px 3px rgb(10 37 68 / .14);
+  --lw-glass: color-mix(in srgb, var(--lw-surface) 82%, transparent);
+  --lw-glass-edge: rgb(255 255 255 / .62);
+
+  --lw-ctx-console: #0f2a3d;
+  --lw-ctx-passport: #1d4d46;
+  --lw-ctx-site: #1a3f63;
+  --lw-ctx-ilwcc: #4c2d5c;
+  --lw-mark-file: mark-dotmap-a.svg;
+}
+
+/* ---------- Ahead Flank（OLED 夜海） ---------- */
+[data-lw-palette="ahead-flank"],
+[data-lw-theme="night"],
+html[data-palette="ahead-flank"] {
+  color-scheme: dark;
+  --lw-bg: #000000;
+  --lw-surface: #0a141c;
+  --lw-surface-container: #0e1b25;
+  --lw-surface-2: #132330;
+  --lw-ink: #e2ecf2;
+  --lw-ink-2: #97b0be;
+  --lw-line: #1e3445;
+  --lw-outline: #6d8594;
+  --lw-primary: #6bbfdc;
+  --lw-on-primary: #06212e;
+  --lw-primary-container: #0f4b63;
+  --lw-on-primary-container: #c6ecfb;
+  --lw-secondary-container: #1c3748;
+  --lw-on-secondary-container: #d3e7f2;
+  --lw-accent: #e3b04b;
+  --lw-danger: #ff795c;
+  --lw-ok: #7fd28f;
+  --lw-warn: #e3b04b;
+
+  --lw-rail: #050e15;
+  --lw-rail-ink: #e2ecf2;
+  --lw-rail-mute: #6d8594;
+  --lw-rail-active: #12303f;
+  --lw-grid: rgb(107 191 220 / .09);
+  --lw-disc: #0a141c;
+  --lw-shadow-island: 0 8px 28px rgb(0 0 0 / .5), 0 1px 3px rgb(0 0 0 / .6);
+  --lw-glass: color-mix(in srgb, var(--lw-surface) 78%, transparent);
+  --lw-glass-edge: rgb(255 255 255 / .1);
+
+  --lw-ctx-console: #12303f;
+  --lw-ctx-passport: #14433c;
+  --lw-ctx-site: #153a5a;
+  --lw-ctx-ilwcc: #3d214b;
+  --lw-mark-file: mark-dotmap-c.svg;
+}

@@ -1,0 +1,44 @@
+{
+  "name": "@lwcc/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lw/CC first-party design system: Chartroom Orbit tokens + Material 3 Expressive (matraic/m3e) primitives",
+  "exports": {
+    ".": "./src/index.ts",
+    "./palettes": "./src/palettes.ts",
+    "./theme": "./src/theme.ts",
+    "./button": "./src/button.ts",
+    "./icon-button": "./src/icon-button.ts",
+    "./checkbox": "./src/checkbox.ts",
+    "./switch": "./src/switch.ts",
+    "./dialog": "./src/dialog.ts",
+    "./tabs": "./src/tabs.ts",
+    "./form-field": "./src/form-field.ts",
+    "./snackbar": "./src/snackbar.ts",
+    "./progress-indicator": "./src/progress-indicator.ts",
+    "./divider": "./src/divider.ts",
+    "./tokens/orbit.css": "./src/tokens/orbit.css",
+    "./tokens/md-sys-bridge.css": "./src/tokens/md-sys-bridge.css"
+  },
+  "scripts": {
+    "generate:typescale": "node scripts/build-typescale.mjs",
+    "check": "tsc -p tsconfig.json && node scripts/build-typescale.mjs --check && node --test --test-isolation=none test/*.test.mjs"
+  },
+  "dependencies": {
+    "@lit/react": "1.0.8",
+    "@m3e/react": "2.13.10",
+    "@m3e/web": "2.13.10",
+    "lit": "3.3.3",
+    "tslib": "2.8.1"
+  },
+  "peerDependencies": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  }
+}

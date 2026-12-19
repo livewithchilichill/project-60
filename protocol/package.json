@@ -1,0 +1,37 @@
+{
+  "name": "@lwcc/identity-protocol",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./errors": "./src/errors.ts",
+    "./validation": "./src/validation.ts",
+    "./core-ports": "./src/core-ports.ts",
+    "./principal": "./src/principal.ts",
+    "./subject-state": "./src/subject-state.ts",
+    "./subject-snapshot": "./src/subject-snapshot.ts",
+    "./step-up-assertion": "./src/step-up-assertion.ts",
+    "./internal-service": "./src/internal-service.ts",
+    "./cors": "./src/cors.ts",
+    "./step-up-assertion-issuer": "./src/step-up-assertion-issuer.ts",
+    "./step-up-command": "./src/step-up-command.ts",
+    "./step-up-execution": "./src/step-up-execution.ts",
+    "./step-up-wire": "./src/step-up-wire.ts",
+    "./step-up": "./src/step-up.ts",
+    "./step-up-ports": "./src/step-up-ports.ts",
+    "./authz": "./src/authz.ts",
+    "./session-revocation-intent": "./src/session-revocation-intent.ts",
+    "./site-action-policy": "./src/site-action-policy.ts",
+    "./content-safety-rules": "./src/content-safety-rules.ts",
+    "./continuity": "./src/continuity.ts",
+    "./site-key": "./src/site-key.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json && node --test --test-isolation=none test/*.test.mjs",
+    "test": "node --test --test-isolation=none test/*.test.mjs"
+  },
+  "dependencies": {
+    "@lwcc/contracts": "0.1.0"
+  }
+}

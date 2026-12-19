@@ -1,0 +1,22 @@
+{
+  "name": "@lwcc/console-sdk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./admin-csrf-v2": "./src/admin-csrf-v2.ts",
+    "./settings": "./src/settings-form.ts",
+    "./control.css": "./src/control.css"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json && node --import ./test/test-host.mjs --test --test-isolation=none test/*.test.mjs",
+    "test": "node --import ./test/test-host.mjs --test --test-isolation=none test/*.test.mjs"
+  },
+  "dependencies": {
+    "@lwcc/browser-ports": "0.1.0",
+    "@lwcc/contracts": "0.1.0",
+    "@refinedev/core": "5.0.12",
+    "react": "19.3.0"
+  }
+}

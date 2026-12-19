@@ -1,0 +1,15 @@
+{
+  "name": "@lwcc/browser-ports",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./admin-csrf-v2": "./src/admin-csrf-v2.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json && node --test --test-isolation=none test/*.test.mjs"
+  },
+  "dependencies": {
+    "@lwcc/contracts": "0.1.0"
+  }
+}

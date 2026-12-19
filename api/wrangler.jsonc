@@ -1,0 +1,98 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "lwcc-identity",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-10-06",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "env": {
+    "local": {
+      "workers_dev": false,
+      "preview_urls": false,
+      "d1_databases": [{
+        "binding": "IDENTITY_DB",
+        "database_name": "lwcc-identity-local",
+        "database_id": "00000000-0000-0000-0000-000000000001",
+        // Phase D-2 clean identity-domain baseline (0001..0039 final-state projection).
+        "migrations_dir": "migrations"
+      }],
+      "r2_buckets": [
+        { "binding": "PASSPORT_MEDIA_BUCKET", "bucket_name": "lwcc-passport-media-local" },
+        // Optional legacy read source for the D-2 cutover window. The storage
+        // port reads the primary bucket first and falls back to this binding +
+        // prefix only for avatars/ and passport-gallery/ keys when
+        // PASSPORT_MEDIA_LEGACY_READ is explicitly "true" (default: off).
+        // Deletion note: while this binding is present, deleteObject ALWAYS
+        // removes the matching avatars/ and passport-gallery/ objects from the
+        // legacy bucket (even when legacy read is off), so deleted objects
+        // cannot be resurrected from a legacy copy. To keep the old bucket as
+        // a read-only frozen snapshot, UNBIND PASSPORT_MEDIA_LEGACY_BUCKET
+        // first; otherwise deletion continues to clean those legacy objects.
+        { "binding": "PASSPORT_MEDIA_LEGACY_BUCKET", "bucket_name": "lwcc-media-local" }
+      ],
+      "services": [
+        { "binding": "CAP_SERVICE", "service": "lwcc-cap" },
+        { "binding": "HENGSHAN_SERVICE", "service": "lwcc-hengshan" }
+      ],
+      "send_email": [{ "name": "EMAIL" }],
+      "assets": {
+        "directory": "./dist-dashboard",
+        "binding": "ASSETS",
+        "not_found_handling": "none",
+        "run_worker_first": true
+      },
+      "triggers": { "crons": ["*/1 * * * *"] },
+      "vars": {
+        "LOCAL_ONLY": "true",
+        "PUBLIC_ORIGIN": "http://127.0.0.1:5173",
+        "MAP_ORIGIN": "http://127.0.0.1:5173",
+        "API_ORIGIN": "http://127.0.0.1:8787",
+        "ADMIN_ORIGIN": "http://127.0.0.1:8788",
+        "PASSPORT_ORIGIN": "http://127.0.0.1:8788",
+        "CAP_ORIGIN": "https://cap.livewith.cc",
+        "CAP_PASSPORT_SITE_KEY": "passport",
+        // Optional self-hosted bili-auth OAuth bridge origin; empty leaves the
+        // bilibili provider honestly disabled locally.
+        "BILI_AUTH_ORIGIN": "",
+        "MEDIA_PUBLIC_BASE_URL": "http://127.0.0.1:8787",
+        "IDENTITY_ENGINE": "better_auth",
+        "IDENTITY_REGISTRATION_ENABLED": "true",
+        "ADMIN_CONTROL_ENABLED": "true",
+        // Static site-action Step-Up policy descriptor (deployment config, no secrets):
+        // which site-owned actions this identity deployment issues assertions for, their
+        // required capability and role rules. Missing/malformed keeps site actions fail-closed.
+        "SITE_ACTION_POLICY": "{\"actions\":{\"posts:approve\":{\"capability\":\"content:review\",\"volunteerAllowed\":true},\"posts:reject\":{\"capability\":\"content:review\",\"volunteerAllowed\":true},\"posts:flag\":{\"capability\":\"content:flag\",\"volunteerAllowed\":true},\"posts:hide\":{\"capability\":\"content:hide\"},\"posts:restore\":{\"capability\":\"content:hide\",\"adminOnly\":true},\"comments:approve\":{\"capability\":\"content:review\",\"volunteerAllowed\":true},\"comments:reject\":{\"capability\":\"content:review\",\"volunteerAllowed\":true},\"comments:flag\":{\"capability\":\"content:flag\",\"volunteerAllowed\":true},\"comments:hide\":{\"capability\":\"content:hide\"},\"comments:restore\":{\"capability\":\"content:hide\"},\"moderation:batch\":{\"capability\":null,\"volunteerAllowed\":true},\"performance:manage\":{\"capability\":\"performance:manage\",\"adminOnly\":true},\"moderation:configure\":{\"capability\":\"moderation:configure\",\"adminOnly\":true},\"reports:triage\":{\"capability\":\"content:review\",\"volunteerAllowed\":true},\"appeals:triage\":{\"capability\":\"content:review\",\"volunteerAllowed\":true},\"appeals:review\":{\"capability\":\"content:review\",\"volunteerAllowed\":true},\"appeals:resolve\":{\"capability\":\"content:hide\",\"adminOnly\":true},\"media:retry\":{\"capability\":\"moderation:configure\",\"adminOnly\":true},\"media:reconcile\":{\"capability\":\"moderation:configure\",\"adminOnly\":true},\"motion:policy:update\":{\"capability\":\"moderation:configure\",\"adminOnly\":true},\"motion:credit:grant\":{\"capability\":\"moderation:configure\",\"adminOnly\":true}},\"batch\":{\"action\":\"moderation:batch\",\"resourceKind\":\"post\",\"itemActionField\":\"action\",\"itemIdField\":\"postId\",\"itemInputField\":\"input\",\"embeddedDigestField\":\"commandDigest\"}}"
+      }
+    }
+  },
+  // Staging / production template (keep real IDs and secrets outside Git):
+  // - Duplicate the env.local binding matrix under env.staging / env.production:
+  //   IDENTITY_DB (real ID injected by the private deployment overlay),
+  //   PASSPORT_MEDIA_BUCKET (+ optional legacy bucket/prefix), EMAIL,
+  //   CAP_SERVICE, HENGSHAN_SERVICE, ASSETS (run_worker_first: true)
+  //   and triggers.crons ["*/1 * * * *"].
+  // - Production routes (custom_domain: true):
+  //   passport.livewith.cc, dashboard.livewith.cc.
+  // - Production vars:
+  //   PUBLIC_ORIGIN=https://we.livewith.cc, MAP_ORIGIN=https://livewith.cc,
+  //   API_ORIGIN=https://api.livewith.cc, ADMIN_ORIGIN=https://dashboard.livewith.cc,
+  //   PASSPORT_ORIGIN=https://passport.livewith.cc,
+  //   CAP_ORIGIN=https://cap.livewith.cc, CAP_PASSPORT_SITE_KEY=passport,
+  //   MEDIA_PUBLIC_BASE_URL=https://media.livewith.cc,
+  //   IDENTITY_ENGINE=better_auth, IDENTITY_REGISTRATION_ENABLED=true,
+  //   ADMIN_CONTROL_ENABLED=true.
+  //   SITE_ACTION_POLICY=<static JSON site-action Step-Up policy descriptor
+  //     supplied by the deployment overlay; same shape as the local value>.
+  // - Secrets (wrangler secret put; never commit):
+  //   IDENTITY_ENGINE_SECRET, STEP_UP_ASSERTION_SECRET,
+  //   INTERNAL_SERVICE_SECRET, ADMIN_CONTROL_RECONCILE_SECRET,
+  //   CAP_ADMIN_TOKEN, CAP_PASSPORT_SECRET.
+  // - No Cloudflare Account ID, real database_id, bucket id or key material is
+  //   stored in this file.
+  "dev": {
+    "ip": "127.0.0.1",
+    "port": 8788,
+    "local_protocol": "http"
+  }
+}

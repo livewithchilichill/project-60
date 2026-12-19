@@ -1,0 +1,57 @@
+# Lw/CC self-hosted bili-auth OAuth bridge — deployment artifact (P4).
+#
+# Supply-chain pin: build from icyux/bili-auth at commit
+#   c0fe76b094be3d3a5b64b1200eaf72dc774549be  (v0.7.3, 2026-10-01)
+# with the local state-forward patch applied (patches/0001-forward-oauth-state.patch).
+# We do NOT pull the floating Docker Hub image `icyu/bili-auth:latest` (the upstream
+# doc says "pull latest" with no pinned tag; amd64 only). Building from the checked-out
+# commit is the reproducible pin. See README.md for the exact prepare steps.
+#
+# This compose file is a TEMPLATE. It does not deploy anything by itself and carries
+# no credentials. The operator prepares ./upstream (clone + checkout + patch),
+# ./credential.toml and ./config.toml from the README templates, then builds/starts
+# on the approved self-hosted host. Production enablement stays a separate user-
+# authorized step (Admin identity_provider_config + BILI_AUTH_ORIGIN managed variable).
+#
+# Network shape: the container serves plain HTTP on port 80; the host reverse proxy
+# terminates HTTPS for the public instance origin (BILI_AUTH_ORIGIN must be https).
+# The published port binds to loopback so the bridge is never directly exposed.
+services:
+  bili-auth:
+    build:
+      context: ./upstream
+      dockerfile: Dockerfile
+    # Local image tag pinned to the upstream commit short sha (rebuild on bump).
+    image: lwcc/bili-auth:c0fe76b
+    restart: unless-stopped
+    ports:
+      - "${BILI_AUTH_BIND:-127.0.0.1:8080}:80"
+    volumes:
+      # Bot account credentials (cookies + refresh_token). Operator-provided,
+      # read-only, never committed. Shape: README.md "credential.toml".
+      - ./credential.toml:/app/credential.toml:ro
+      # Service config (host/port/database/hmac_key). Operator-provided. The
+      # database path MUST point inside the persisted volume below.
+      - ./config.toml:/app/config.toml:ro
+      # Persist the SQLite DB across container recreation. The image initializes
+      # /app/bili-auth.db3 at build time only; the runbook's one-time init step
+      # creates the schema inside this volume at /app/db/bili-auth.db3.
+      - bili-auth-db:/app/db
+    healthcheck:
+      # v0.7.3 health face: {status:'up'|'degraded'}. 'degraded' (bot loop stale
+      # >10min or recent 5xx) still answers HTTP 200, so the probe checks the body.
+      test: ["CMD", "python3", "-c", "import urllib.request,json,sys; d=json.load(urllib.request.urlopen('http://127.0.0.1/api/status',timeout=5)); sys.exit(0 if d.get('status')=='up' else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    # The bridge holds a bot session and polls Bilibili private messages; keep
+    # logs bounded. No secrets are logged by the service at default log level.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  bili-auth-db:

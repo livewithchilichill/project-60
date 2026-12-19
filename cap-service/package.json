@@ -1,0 +1,24 @@
+{
+  "name": "@lwcc/cap-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./worker": "./src/index.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json",
+    "build": "wrangler deploy --dry-run --env local --outdir dist --config wrangler.jsonc",
+    "test": "npm run build && node --test --test-isolation=none test/cap-service.workerd.integration.mjs"
+  },
+  "dependencies": {
+    "@cap.js/wasm": "0.0.8",
+    "cap-widget": "0.1.65",
+    "capjs-core": "0.1.23",
+    "hono": "4.13.13"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261011.1",
+    "wrangler": "4.149.0"
+  }
+}

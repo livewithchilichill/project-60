@@ -1,0 +1,73 @@
+P4 state-forward patch for icyux/bili-auth
+==========================================
+Upstream pin: c0fe76b094be3d3a5b64b1200eaf72dc774549be (v0.7.3)
+File:         server/static/authorize.js
+Apply:        patch -p1 < 0001-forward-oauth-state.patch   (from the repo root)
+
+Why this patch is REQUIRED
+--------------------------
+Better Auth's genericOAuth social channel binds every callback to a signed
+`auth-state:` cookie + a single-use verification row. The authorize URL carries
+`state=<rand32>`; the callback MUST return that exact `state` query parameter or
+the official state check rejects the grant (state_mismatch / state not found).
+
+Source verification at the pinned commit shows upstream authorize.js
+`redirectCallback()` appends ONLY `code=` to the redirect_uri and DROPS `state`:
+
+    function redirectCallback() {
+        if (/=/.test(redirect)) redirect += '&';
+        if (!/\?/.test(redirect)) redirect += '?';
+        window.location.href = redirect + `code=${code}`;
+    }
+
+Without this patch every bilibili callback fails the state check (proven by the
+negative leg in apps/api/test/provider-assembly.workerd.integration.mjs:
+"P4 state-forward gap"). This is a supply-chain-visible local modification of the
+pinned upstream; it is documented in docs/development/s6/BILI_AUTH_DEPLOY_RUNBOOK.md
+and must be re-applied/re-verified on every upstream bump.
+
+The patch captures the incoming `state` parameter into a module global and
+forwards it verbatim (URL-encoded) on the callback redirect. It changes nothing
+else: the DM challenge, code issuance, prefix validation and token exchange are
+untouched.
+
+--- a/server/static/authorize.js
++++ b/server/static/authorize.js
+@@ -4,6 +4,7 @@
+ var redirect;
+ var vid;
+ var code;
++var oauthState;
+ var authHeader;
+ var step = 0;
+ const finalStep = 2;
+@@ -47,6 +48,7 @@
+ 		// pass
+ 	}
+ 
++	oauthState = arg['state'];
+ 	let appInfo = await getApplication(arg['client_id']);
+ 	if (appInfo === null) {
+ 		document.getElementById('pending').innerText = '此应用不存在，请咨询应用管理者。';
+@@ -142,12 +144,15 @@
+ }
+ 
+ function redirectCallback() {
+-	if (/=/.test(redirect))
+-		redirect += '&';
+-	if (!/\?/.test(redirect))
+-		redirect += '?';
+-
+-	window.location.href = redirect + `code=${code}`;
++	// P4: forward the OAuth state parameter so the relying party's CSRF state
++	// check (Better Auth auth-state cookie) can bind the callback. Upstream
++	// dropped it; the code is appended with the correct ?/& separator.
++	const separator = /\?/.test(redirect) ? '&' : '?';
++	let target = redirect + separator + `code=${encodeURIComponent(code)}`;
++	if (oauthState !== undefined && oauthState !== null && oauthState !== '') {
++		target += `&state=${encodeURIComponent(oauthState)}`;
++	}
++	window.location.href = target;
+ }
+ 
+ function verifyRedirect() {

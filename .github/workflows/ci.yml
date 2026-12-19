@@ -1,0 +1,38 @@
+# Independent private project-60 repository CI.
+# No Cloudflare account id, no live database_id, no machine path.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Repository checks and unit tests
+        run: npm run check
+
+      - name: Repository test suites
+        run: npm run test
+
+      - name: Build
+        run: npm run build

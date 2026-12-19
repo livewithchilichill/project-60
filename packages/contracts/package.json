@@ -1,0 +1,29 @@
+{
+  "name": "@lwcc/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./v2": "./src/v2.ts",
+    "./community-session-v2": "./src/community-session-v2.ts",
+    "./admin-step-up-v2": "./src/admin-step-up-v2.ts",
+    "./admin-control-v2": "./src/admin-control-v2.ts",
+    "./iam-control-v1": "./src/iam-control-v1.ts",
+    "./moderation-operation-v2": "./src/moderation-operation-v2.ts",
+    "./comments-v2": "./src/comments-v2.ts",
+    "./comments-write-v2": "./src/comments-write-v2.ts",
+    "./posts-edit-v2": "./src/posts-edit-v2.ts",
+    "./reports-v2": "./src/reports-v2.ts",
+    "./comments-moderation-v2": "./src/comments-moderation-v2.ts",
+    "./appeals-v2": "./src/appeals-v2.ts",
+    "./media-v2": "./src/media-v2.ts",
+    "./identity-v2": "./src/identity-v2.ts",
+    "./identity-email-v2": "./src/identity-email-v2.ts",
+    "./motion-v2": "./src/motion-v2.ts",
+    "./site-federation-v2": "./src/site-federation-v2.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json && node --test --test-isolation=none test/*.test.mjs"
+  }
+}
