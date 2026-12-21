@@ -17,13 +17,27 @@ const ORIGINS = {
   MEDIA_PUBLIC_BASE_URL: 'http://media.localhost:8787',
 };
 
-function assets() {
+const DASHBOARD_FAVICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" fill="#0f2a3d"/></svg>';
+const DASHBOARD_FAVICON_ICO = Uint8Array.from([0x00, 0x00, 0x01, 0x00, 0x01, 0x00]);
+
+function assets(requests) {
   return {
     async fetch(request) {
       const pathname = new URL(request.url).pathname;
+      requests?.push({ method: request.method, url: request.url });
       if (pathname === '/admin/index.html') {
         return new Response('<html><body>dashboard-shell</body></html>', {
           status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60' },
+        });
+      }
+      if (pathname === '/favicon.svg') {
+        return new Response(DASHBOARD_FAVICON_SVG, {
+          status: 200, headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=3600' },
+        });
+      }
+      if (pathname === '/favicon.ico') {
+        return new Response(DASHBOARD_FAVICON_ICO, {
+          status: 200, headers: { 'Content-Type': 'image/x-icon', 'Cache-Control': 'public, max-age=3600' },
         });
       }
       return new Response('missing', { status: 404, headers: { 'Content-Type': 'text/plain' } });
@@ -79,6 +93,67 @@ test('project-60 standalone host faces serve passport/dashboard and deny unknown
     'non-local http origin must be rejected unless LOCAL_ONLY allows loopback http');
 });
 
+test('project-60 default worker serves dashboard root favicons from identity assets with dashboard headers', async () => {
+  const requests = [];
+  const env = { ...ORIGINS, ASSETS: assets(requests) };
+
+  const shell = await worker.fetch(new Request('http://dashboard.localhost:8787/admin/index.html'), env);
+  assert.equal(shell.status, 200);
+  assert.equal(shell.headers.get('Cache-Control'), 'public, max-age=60');
+  const dashboardCsp = shell.headers.get('Content-Security-Policy');
+  assert.ok(dashboardCsp, 'dashboard shell supplies the CSP baseline');
+  assert.match(dashboardCsp, /img-src[^;]*http:\/\/api\.localhost:8787/);
+
+  const svg = await worker.fetch(new Request('http://dashboard.localhost:8787/favicon.svg'), env);
+  assert.equal(svg.status, 200);
+  assert.equal(svg.headers.get('Content-Type'), 'image/svg+xml');
+  assert.equal(svg.headers.get('Cache-Control'), 'no-cache', 'asset caching is replaced with no-cache');
+  assert.equal(svg.headers.get('Content-Security-Policy'), dashboardCsp);
+  assert.equal(await svg.text(), DASHBOARD_FAVICON_SVG);
+
+  const svgHead = await worker.fetch(new Request('http://dashboard.localhost:8787/favicon.svg', { method: 'HEAD' }), env);
+  assert.equal(svgHead.status, 200);
+  assert.equal(svgHead.headers.get('Content-Type'), 'image/svg+xml');
+  assert.equal(svgHead.headers.get('Cache-Control'), 'no-cache');
+  assert.equal(svgHead.headers.get('Content-Security-Policy'), dashboardCsp);
+  assert.equal(await svgHead.text(), '', 'HEAD must not return a body');
+
+  const ico = await worker.fetch(new Request('http://dashboard.localhost:8787/favicon.ico'), env);
+  assert.equal(ico.status, 200);
+  assert.equal(ico.headers.get('Content-Type'), 'image/x-icon');
+  assert.equal(ico.headers.get('Cache-Control'), 'no-cache');
+  assert.equal(ico.headers.get('Content-Security-Policy'), dashboardCsp);
+  assert.deepEqual([...new Uint8Array(await ico.arrayBuffer())], [...DASHBOARD_FAVICON_ICO]);
+
+  const icoHead = await worker.fetch(new Request('http://dashboard.localhost:8787/favicon.ico', { method: 'HEAD' }), env);
+  assert.equal(icoHead.status, 200);
+  assert.equal(icoHead.headers.get('Cache-Control'), 'no-cache');
+  assert.equal(await icoHead.text(), '');
+
+  assert.deepEqual(requests, [
+    { method: 'GET', url: 'http://dashboard.localhost:8787/admin/index.html' },
+    { method: 'GET', url: 'http://dashboard.localhost:8787/favicon.svg' },
+    { method: 'HEAD', url: 'http://dashboard.localhost:8787/favicon.svg' },
+    { method: 'GET', url: 'http://dashboard.localhost:8787/favicon.ico' },
+    { method: 'HEAD', url: 'http://dashboard.localhost:8787/favicon.ico' },
+  ]);
+
+  for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
+    const response = await worker.fetch(new Request('http://dashboard.localhost:8787/favicon.svg', { method }), env);
+    assert.equal(response.status, 404, `${method} /favicon.svg keeps the dashboard face's 404 behavior`);
+    assert.equal((await response.json()).error.code, 'not_found');
+  }
+  assert.equal(requests.length, 5, 'non-GET/HEAD root favicon requests never reach env.ASSETS');
+
+  const withoutAssets = await worker.fetch(new Request('http://dashboard.localhost:8787/favicon.svg'), { ...ORIGINS });
+  assert.equal(withoutAssets.status, 404);
+  assert.equal((await withoutAssets.json()).error.code, 'not_found');
+  const headWithoutAssets = await worker.fetch(
+    new Request('http://dashboard.localhost:8787/favicon.svg', { method: 'HEAD' }), { ...ORIGINS },
+  );
+  assert.equal(headWithoutAssets.status, 404);
+});
+
 test('project-60 standalone app mounts an explicit external admin proxy plugin without hardcoded site business', async () => {
   const plain = createProject60WorkerApp();
   const builtIn = await plain.request('https://dashboard.livewith.cc/api/admin/ilwcc/overview');
@@ -97,6 +172,80 @@ test('project-60 standalone app mounts an explicit external admin proxy plugin w
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { mounted: true });
   assert.ok(receivedDependencies);
+});
+
+test('project-60 default worker entry serves no built-in iLwCC admin route without composition', async () => {
+  const env = { ...ORIGINS, CARDS_ORIGIN: 'http://cards.localhost:8787', ASSETS: assets() };
+  const health = await worker.fetch(new Request('http://dashboard.localhost:8787/api/admin/health'), env);
+  assert.equal(health.status, 200, 'the dashboard face is active for the same environment');
+
+  const localDefault = await worker.fetch(
+    new Request('http://dashboard.localhost:8787/api/admin/ilwcc/overview'), env, undefined,
+  );
+  assert.equal(localDefault.status, 404, 'bare default worker.fetch must not embed iLwCC admin routes');
+  assert.equal((await localDefault.json()).error.code, 'not_found');
+
+  const productionOrigins = {
+    PUBLIC_ORIGIN: 'https://livewith.cc',
+    MAP_ORIGIN: 'https://map.livewith.cc',
+    API_ORIGIN: 'https://api.livewith.cc',
+    ADMIN_ORIGIN: 'https://dashboard.livewith.cc',
+    PASSPORT_ORIGIN: 'https://passport.livewith.cc',
+    CARDS_ORIGIN: 'https://cards.livewith.cc',
+  };
+  const productionDefault = await worker.fetch(
+    new Request('https://dashboard.livewith.cc/api/admin/ilwcc/overview'), productionOrigins,
+  );
+  assert.equal(productionDefault.status, 404, 'production-shaped bare default worker.fetch must not embed iLwCC admin routes');
+  assert.equal((await productionDefault.json()).error.code, 'not_found');
+});
+
+test('project-60 default worker entry mounts admin proxy plugins passed through the composition argument', async () => {
+  const env = { ...ORIGINS, CARDS_ORIGIN: 'http://cards.localhost:8787', ASSETS: assets() };
+  const mountedPath = '/api/admin/ilwcc/overview';
+  const calls = [];
+  const plugin = (app, dependencies) => {
+    calls.push(dependencies);
+    app.get(mountedPath, c => c.json({ mounted: true }));
+  };
+
+  const bare = await worker.fetch(new Request(`http://dashboard.localhost:8787${mountedPath}`), env, undefined);
+  assert.equal(bare.status, 404, 'without the fourth argument the same dashboard request stays unmounted');
+  assert.equal(calls.length, 0, 'no plugin runs when composition is omitted');
+
+  const composed = await worker.fetch(
+    new Request(`http://dashboard.localhost:8787${mountedPath}`), env, undefined, { adminProxyPlugins: [plugin] },
+  );
+  assert.equal(composed.status, 200, 'plugin routes are reached through the real default worker entry and dashboard host routing');
+  assert.deepEqual(await composed.json(), { mounted: true });
+  assert.equal(calls.length, 1, 'the explicit plugin is invoked once while assembling the request app');
+  const deps = calls[0];
+  assert.ok(deps && typeof deps === 'object', 'the plugin receives the assembled dependencies object');
+  assert.equal(deps.cardsOrigin, 'http://cards.localhost:8787');
+  assert.equal(deps.adminOrigin, ORIGINS.ADMIN_ORIGIN);
+  assert.equal(deps.publicOrigin, ORIGINS.PUBLIC_ORIGIN);
+  assert.equal(deps.allowBiliLocalProxy, true);
+  assert.equal(deps.combinedDatabase, false);
+  assert.equal(typeof deps.imageSanitizer, 'object');
+  assert.equal(typeof deps.authorizationReadiness, 'function');
+  assert.deepEqual(deps.adminProxyPlugins, [plugin]);
+
+  const sibling = await worker.fetch(
+    new Request('http://dashboard.localhost:8787/api/admin/ilwcc/not-mounted'), env, undefined,
+    { adminProxyPlugins: [plugin] },
+  );
+  assert.equal(sibling.status, 404, 'passing a plugin only mounts the routes that plugin registers');
+  assert.equal(calls.length, 2);
+
+  const emptyComposition = await worker.fetch(
+    new Request(`http://dashboard.localhost:8787${mountedPath}`), env, undefined, {},
+  );
+  assert.equal(emptyComposition.status, 404);
+  const emptyPlugins = await worker.fetch(
+    new Request(`http://dashboard.localhost:8787${mountedPath}`), env, undefined, { adminProxyPlugins: [] },
+  );
+  assert.equal(emptyPlugins.status, 404);
+  assert.equal(calls.length, 2, 'empty compositions invoke no plugin');
 });
 
 test('project-60 internal IDENTITY_SERVICE route rejects unsigned/wrong paths before host work', async () => {

@@ -40,7 +40,21 @@ import type { MediaStoragePort } from '@lwcc/identity-protocol/core-ports';
 import { corsTier, preflightResponse, withCors } from '@lwcc/identity-protocol/cors';
 import { createInternalReplayCache, isAllowedHengshanAdminPath } from '@lwcc/identity-protocol/internal-service';
 import { IDENTITY_CONTENT_SAFETY_SCENES } from '@lwcc/identity-protocol/content-safety-rules';
-import type { AppDependencies } from './ports.ts';
+import type { AppDependencies, Project60AdminProxyPlugin } from './ports.ts';
+
+export type { Project60AdminProxyPlugin } from './ports.ts';
+
+/**
+ * Explicit compile-time composition for the standalone Worker entry.
+ *
+ * The public default entry carries no site business. A private production
+ * entry passes its admin proxy plugins here so they are mounted into the
+ * single `createProject60WorkerApp(runtime.deps)` request path. Omitting the
+ * composition (or supplying no plugins) leaves the default behavior unchanged.
+ */
+export type Project60WorkerComposition = {
+  readonly adminProxyPlugins?: readonly Project60AdminProxyPlugin[];
+};
 
 export interface Bindings {
   LOCAL_ONLY?: string;
@@ -293,6 +307,7 @@ const IDENTITY_REPLAY_CACHE = createInternalReplayCache();
 
 async function assembleRuntime(
   env: Bindings, request: Request, hostOrigins: HostOrigins, localOnly: boolean, ctx: ExecutionContext | undefined,
+  composition?: Project60WorkerComposition,
 ): Promise<Runtime> {
   const database = env.IDENTITY_DB;
   const internalSecret = env.INTERNAL_SERVICE_SECRET ?? env.HENGSHAN_SERVICE_SECRET;
@@ -401,6 +416,9 @@ async function assembleRuntime(
       await hengshanClient.pushProjection(await canonicalIdentityAuthorization.resolveProjection(userId));
     }
     : undefined;
+  // Admin proxy plugins enter only through the explicit composition seam;
+  // without any, the field stays absent and the app remains core-only.
+  const adminProxyPlugins = composition?.adminProxyPlugins;
   const deps: AppDependencies = {
     publicOrigin: hostOrigins.publicOrigin,
     mapOrigin: hostOrigins.mapOrigin,
@@ -408,6 +426,7 @@ async function assembleRuntime(
     passportOrigin: hostOrigins.passportOrigin,
     cardsOrigin: hostOrigins.cardsOrigin,
     mediaBaseUrl: hostOrigins.mediaBaseUrl,
+    ...(adminProxyPlugins && adminProxyPlugins.length > 0 ? { adminProxyPlugins } : {}),
     allowBiliLocalProxy: localOnly,
     contentSafety,
     combinedDatabase: false,
@@ -443,6 +462,7 @@ async function assembleRuntime(
 
 const MICROSOFT_IDENTITY_ASSOCIATION_PATH = '/.well-known/microsoft-identity-association.json';
 const MEDIA_PREVIEW_PATH = /^\/api\/community\/media\/assets\/[^/]+\/(?:preview|motion-preview)$/;
+const DASHBOARD_ROOT_FAVICONS = new Set(['/favicon.ico', '/favicon.svg']);
 
 async function passportFace(
   request: Request, env: Bindings, origins: HostOrigins, deps: AppDependencies, app: ReturnType<typeof createProject60WorkerApp>,
@@ -569,7 +589,8 @@ async function dashboardFace(
         : deps.identityRuntime && deps.iam ? 'engine' : deps.iam ? 'legacy' : 'unavailable';
     return json({ control, batch: false, stepUp, identity });
   }
-  const rootFavicon = pathname === '/favicon.ico' && (request.method === 'GET' || request.method === 'HEAD');
+  const rootFavicon = DASHBOARD_ROOT_FAVICONS.has(pathname)
+    && (request.method === 'GET' || request.method === 'HEAD');
   if (pathname.startsWith('/admin/') || rootFavicon) {
     if (!env.ASSETS) return houseNotFound();
     const asset = await env.ASSETS.fetch(request);
@@ -595,14 +616,16 @@ async function dashboardFace(
 }
 
 export default {
-  async fetch(request: Request, env: Bindings, ctx?: ExecutionContext): Promise<Response> {
+  async fetch(
+    request: Request, env: Bindings, ctx?: ExecutionContext, composition?: Project60WorkerComposition,
+  ): Promise<Response> {
     try {
       const localOnly = env.LOCAL_ONLY === 'true';
       const hostOrigins = resolveHostOrigins(env, request, localOnly);
       // Runtime assembly uses the configured public origins (independent of the
       // request URL); host routing below still uses the request-derived origins.
       const runtimeOrigins = configuredRuntimeOrigins(env, localOnly);
-      const runtime = await assembleRuntime(env, request, runtimeOrigins, localOnly, ctx);
+      const runtime = await assembleRuntime(env, request, runtimeOrigins, localOnly, ctx, composition);
       let app: ReturnType<typeof createProject60WorkerApp>;
       const reconcile = runtime.deps.adminControlReconcile;
       if (reconcile && typeof reconcile.secret === 'string'
